@@ -1,0 +1,37 @@
+iPhone Photo Backup - Third-Party Notices
+=========================================
+
+This distribution dynamically links to the Windows x64 build of
+libimobiledevice and its runtime dependencies obtained from:
+
+  https://github.com/jrjr/libimobiledevice-windows
+  Release: v20260809-74585f8
+  Asset: libimobile-suite-latest_w64.zip
+
+libimobiledevice is licensed under GNU LGPL-2.1-or-later. The full license
+text is included as LICENSE-LGPL-2.1.txt. Source code and build instructions
+are available from:
+
+  https://github.com/libimobiledevice/libimobiledevice
+  https://github.com/jrjr/libimobiledevice-windows
+
+The binary bundle also contains dynamically linked dependencies maintained by
+their respective projects, including libusbmuxd, libplist, OpenSSL, zlib,
+zstd, Brotli, libiconv, libintl, libidn2, libunistring, libssh2, libpsl,
+nghttp2, nghttp3, libtatsu, and libimobiledevice-glue. Their notices and
+source links are available through the libimobiledevice Windows build project
+above. No third-party library is statically incorporated into the application
+assembly.
+
+This distribution also includes the Windows adb executable and runtime DLLs
+from Google Android SDK Platform-Tools 37.0.1. The complete notices shipped
+with that package are preserved at platform-tools/NOTICE.txt. Android Debug
+Bridge source is provided by the Android Open Source Project under the Apache
+License 2.0 together with additional components covered by the licenses in
+that notice file:
+
+  https://developer.android.com/tools/releases/platform-tools
+  https://android.googlesource.com/platform/packages/modules/adb/
+
+Apple, iPhone, iTunes, and Apple Devices are trademarks of Apple Inc. This
+application is not affiliated with or endorsed by Apple Inc.

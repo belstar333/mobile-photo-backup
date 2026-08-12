@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/artifacts/
+.vs/
+dist/
+tmp/
+sample/
+docs/
+*.user
+*.suo
+*.pdb
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

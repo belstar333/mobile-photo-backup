@@ -1,0 +1,1511 @@
+<Window x:Class="IPhoneBackup.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:IPhoneBackup.App.Converters"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="모바일 사진 백업" Width="1600" Height="1000" MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" />
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <conv:ByteSizeConverter x:Key="ByteSize" />
+        <conv:MediaKindConverter x:Key="MediaKind" />
+        <conv:TransferStatusTextConverter x:Key="TransferStatusText" />
+        <conv:BackupNeedTextConverter x:Key="BackupNeedText" />
+        <conv:LocalizedTextConverter x:Key="LocalizedText" />
+        <conv:StatusBrushConverter x:Key="StatusBrush" />
+        <conv:BackupNeedBrushConverter x:Key="BackupNeedBrush" />
+        <SolidColorBrush x:Key="SimpleAccentBrush" Color="#277090" />
+        <SolidColorBrush x:Key="SimpleAccentSoftBrush" Color="#E4EFF4" />
+        <LinearGradientBrush x:Key="SimplePrimaryBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#327F9D" Offset="0" />
+            <GradientStop Color="#246986" Offset="1" />
+        </LinearGradientBrush>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#25384B" BlurRadius="9" ShadowDepth="1" Opacity="0.075" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="WorkflowCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Padding" Value="15,12" />
+            <Setter Property="Margin" Value="0,0,9,0" />
+        </Style>
+        <Style x:Key="CompactDataGrid" TargetType="DataGrid">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="RowBackground" Value="#FFFFFF" />
+            <Setter Property="AlternatingRowBackground" Value="#F7FAFC" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="RowHeight" Value="36" />
+            <Setter Property="ColumnHeaderHeight" Value="36" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="RowHeaderWidth" Value="0" />
+            <Setter Property="EnableRowVirtualization" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#F5F7FA" />
+                        <Setter Property="Foreground" Value="#3C4855" />
+                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                        <Setter Property="Padding" Value="10,0" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="8,0" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#E9F4FB" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NavButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#344454" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Height" Value="50" />
+            <Setter Property="Margin" Value="7,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Border x:Name="NavBackground" Background="Transparent" CornerRadius="6" Padding="15,0">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="SelectionRail" Width="3" Height="30" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="{StaticResource AccentBrush}" CornerRadius="0,3,3,0" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBackground" Property="Background" Value="#F0F6FA" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="NavBackground" Property="Background" Value="#E4F3FA" />
+                                <Setter TargetName="SelectionRail" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="#087FB5" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TitleBarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        </Style>
+        <Style x:Key="SettingChoice" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="ChoiceBorder" Background="#F8FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Border.RenderTransform>
+                            <Grid>
+                                <ContentPresenter />
+                                <Border x:Name="ChoiceCheck" Width="24" Height="24" CornerRadius="12" Background="{StaticResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
+                                    <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ChoiceBorder" Property="BorderBrush" Value="#8CCCEB" /><Setter TargetName="ChoiceBorder" Property="Background" Value="#F2FAFE" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ChoiceBorder" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.985" ScaleY="0.985" /></Setter.Value></Setter></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="ChoiceBorder" Property="Background" Value="#E7F5FC" /><Setter TargetName="ChoiceBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter TargetName="ChoiceBorder" Property="BorderThickness" Value="2" /><Setter TargetName="ChoiceCheck" Property="Visibility" Value="Visible" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CompactChoice" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CompactBorder" Background="#F7FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,9"><ContentPresenter HorizontalAlignment="Center" /></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CompactBorder" Property="BorderBrush" Value="#8CCCEB" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="CompactBorder" Property="Background" Value="{StaticResource AccentBrush}" /><Setter TargetName="CompactBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="White" /><Setter Property="FontWeight" Value="SemiBold" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SwitchToggle" TargetType="CheckBox">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track" Width="48" Height="28" CornerRadius="14" Background="#B6C0CA" Padding="3">
+                            <Ellipse x:Name="Thumb" Width="22" Height="22" Fill="White" HorizontalAlignment="Left">
+                                <Ellipse.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.25" /></Ellipse.Effect>
+                            </Ellipse>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value="0.88" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" /><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Track" Property="Opacity" Value="0.4" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SimplePrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{StaticResource SimplePrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SimpleAccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1F627E" /><Setter Property="BorderBrush" Value="#1F627E" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="FilterChip" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#44515E" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Chip" Background="#F5F7FA" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10,5">
+                            <ContentPresenter HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#8FC4E2" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chip" Property="Background" Value="{StaticResource AccentBrush}" /><Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="White" /><Setter Property="FontWeight" Value="SemiBold" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource WindowBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="62" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 공통 상단 바 -->
+        <Border x:Name="HeaderBorder" Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <Border.Effect><DropShadowEffect Color="#19334B" BlurRadius="7" ShadowDepth="1" Opacity="0.08" /></Border.Effect>
+            <Grid Margin="20,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="38" Height="38" CornerRadius="7" Background="{StaticResource PrimaryGradientBrush}">
+                        <Grid>
+                            <Ellipse Width="20" Height="20" Stroke="White" StrokeThickness="2.2" />
+                            <Ellipse Width="5" Height="5" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0" />
+                            <Border Width="13" Height="4" CornerRadius="2" Background="White" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,-2,0,0" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="모바일 사진 백업" FontSize="18" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock Text="선택된 기기:" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="TopSelectedDeviceText" Text="없음" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Border x:Name="ConnectionBadge" Background="#F2F7FB" BorderBrush="#D7E8F3" BorderThickness="1" CornerRadius="14" Padding="11,5">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="ConnectionDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}" Margin="0,0,7,0" />
+                            <TextBlock x:Name="ConnectionText" Text="기기 검색 전" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <ComboBox x:Name="ModeCombo" Width="0" Height="0" Visibility="Collapsed" SelectedIndex="0"
+                              SelectionChanged="ModeCombo_SelectionChanged" IsTabStop="False">
+                        <ComboBoxItem Content="Simple mode" Tag="Simple" />
+                        <ComboBoxItem Content="Advanced mode" Tag="Advanced" />
+                    </ComboBox>
+                    <Button Background="Transparent" BorderThickness="0" Padding="10,0" MinHeight="42" ToolTip="설정" Click="SettingsButton_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,7,0" /><TextBlock Text="설정" /></StackPanel>
+                    </Button>
+                    <Button Background="Transparent" BorderThickness="0" Padding="10,0" MinHeight="42" ToolTip="도움말" Click="HelpButton_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,7,0" /><TextBlock Text="도움말" /></StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Stretch" Margin="8,0,0,0">
+                    <Button Content="&#xE921;" Style="{StaticResource TitleBarButton}" ToolTip="최소화" Click="MinimizeButton_Click" />
+                    <Button Content="&#xE922;" Style="{StaticResource TitleBarButton}" ToolTip="최대화" Click="MaximizeButton_Click" />
+                    <Button Content="&#xE8BB;" Style="{StaticResource TitleBarButton}" ToolTip="닫기" Click="CloseButton_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 공통 좌측 내비게이션 -->
+        <Border x:Name="SidebarBorder" Grid.Row="1" Grid.RowSpan="2" Width="210" HorizontalAlignment="Left" Background="White"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="0,10,0,12">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <StackPanel>
+                    <RadioButton x:Name="HomeNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="Home" IsChecked="True" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="홈" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="AppleNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="Apple" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="Apple 백업" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="AndroidNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="Android" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE95B;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="Android 백업" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="PcNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="PcTransfer" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="PC → 휴대폰" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="HistoryNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="History" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="백업 기록" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="SettingsNavButton" Style="{StaticResource NavButton}" GroupName="MainNavigation"
+                                 Tag="Settings" Checked="NavigationButton_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="32" /><TextBlock Text="설정" /></StackPanel>
+                    </RadioButton>
+                </StackPanel>
+                <Border Grid.Row="2" Margin="12,0" Background="#F7FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="오늘의 요약" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SidebarSummaryText" Text="새 파일 0개&#x0a;변경 파일 0개&#x0a;오류 파일 0개" Style="{StaticResource Caption}" Margin="0,8,0,0" LineHeight="22" />
+                        <TextBlock Text="완료 파일은 다음 실행에서 자동으로 건너뜁니다." Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Simple mode -->
+        <Grid x:Name="SimpleModeView" Grid.Row="1" Margin="228,18,18,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="SimpleLandingView" Grid.RowSpan="5" Panel.ZIndex="5">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F9FBFD" Offset="0" />
+                        <GradientStop Color="#EDF6FA" Offset="0.55" />
+                        <GradientStop Color="#E4F1F6" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="어떤 기기를 백업할까요?" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="기기를 선택하면 연결부터 백업까지 차례대로 안내합니다." Foreground="{StaticResource MutedBrush}" Margin="0,7,0,24" HorizontalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="278" Height="246" Style="{StaticResource CardBorder}" Margin="0,0,14,0" Padding="24">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border Width="52" Height="68" CornerRadius="8" Background="#DDEFF8" BorderBrush="#8FC7E2" BorderThickness="1" HorizontalAlignment="Center">
+                                        <Grid Margin="5"><Border Background="#168CC3" CornerRadius="4" /><TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center" /></Grid>
+                                    </Border>
+                                    <TextBlock Text="Apple 기기 백업" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                                    <TextBlock Text="iPhone/iPad 사진 및 동영상 백업" Foreground="{StaticResource MutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <Button Grid.Row="1" Width="154" Content="연결 시작" Style="{StaticResource SimplePrimaryButton}" Click="SimpleLandingAppleButton_Click" />
+                            </Grid>
+                        </Border>
+                        <Border Width="278" Height="246" Style="{StaticResource CardBorder}" Padding="24">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border Width="52" Height="68" CornerRadius="8" Background="#E4F5EC" BorderBrush="#9ED7B5" BorderThickness="1" HorizontalAlignment="Center">
+                                        <Grid Margin="5"><Border Background="#29A36A" CornerRadius="4" /><TextBlock Text="&#xE95B;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center" /></Grid>
+                                    </Border>
+                                    <TextBlock Text="Android 기기 백업" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                                    <TextBlock Text="Android 사진 및 동영상 백업" Foreground="{StaticResource MutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <Button Grid.Row="1" Width="154" Content="연결 시작" Style="{StaticResource SimplePrimaryButton}" Click="SimpleLandingAndroidButton_Click" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="백업할 기기를 연결하거나 선택하세요." FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource CardBorder}" Padding="14,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="34" Height="34" CornerRadius="17" Background="#E7F4FB">
+                        <TextBlock Text="1" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                        <TextBlock Text="백업 저장 위치" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SimpleDestinationText" Text="아직 선택되지 않았습니다. 먼저 저장 폴더를 선택하세요."
+                                   Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button x:Name="SimpleChooseDestinationButton" Grid.Column="2" Content="저장 폴더 선택"
+                            Style="{StaticResource SimplePrimaryButton}" Click="SimpleChooseDestinationButton_Click" />
+                </Grid>
+            </Border>
+
+            <Grid x:Name="SimpleMethodGrid" Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SimpleAppleColumn" Width="*" />
+                    <ColumnDefinition x:Name="SimpleFirstGapColumn" Width="12" />
+                    <ColumnDefinition x:Name="SimpleAdbColumn" Width="*" />
+                    <ColumnDefinition x:Name="SimpleSecondGapColumn" Width="12" />
+                    <ColumnDefinition x:Name="SimpleMtpColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="SimpleAppleCard" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Apple 원본 백업" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="iPhone/iPad · AFC 원본과 PTP 보충" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#E8F7EE" CornerRadius="10" Padding="8,4">
+                                <TextBlock Text="안정성 권장" Foreground="#18864B" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                        </Grid>
+                        <ComboBox x:Name="SimpleDeviceCombo" Grid.Row="1" Margin="0,12,0,8" MinHeight="34" />
+                        <StackPanel Grid.Row="2" Margin="0,0,0,9">
+                            <TextBlock x:Name="SimpleConnectionText" Text="아이폰 잠금을 풀고 ‘신뢰’를 눌러 주세요."
+                                       Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                            <CheckBox x:Name="SimpleIncludeAaeCheck" Content="AAE 편집 정보 포함" IsChecked="True"
+                                      ToolTip="아이폰 사진 앱의 자르기·회전·필터 등 편집 정보를 함께 백업합니다."
+                                      Checked="IncludeAaeCheck_Changed" Unchecked="IncludeAaeCheck_Changed" />
+                        </StackPanel>
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Button x:Name="SimpleAppleRefreshButton" Content="새로고침" Click="SimpleAppleRefreshButton_Click" />
+                            <Button x:Name="SimpleAppleLoadButton" Grid.Column="2" Content="사진 불러오기"
+                                    Style="{StaticResource SimplePrimaryButton}" Click="SimpleAppleLoadButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SimpleAdbCard" Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Android ADB Pull" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="빠른 파일 단위 증분 백업" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#E7F4FB" CornerRadius="10" Padding="8,4">
+                                <TextBlock Text="빠른 방식" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                        </Grid>
+                        <ComboBox x:Name="SimpleAdbDeviceCombo" Grid.Row="1" Margin="0,12,0,7" MinHeight="34" />
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox x:Name="SimpleAdbDcimCheck" Content="DCIM" IsChecked="True" Margin="0,0,10,0" />
+                            <CheckBox x:Name="SimpleAdbPicturesCheck" Content="Pictures" IsChecked="True" Margin="0,0,10,0" />
+                            <CheckBox x:Name="SimpleAdbMoviesCheck" Content="Movies" IsChecked="True" />
+                        </StackPanel>
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Button x:Name="SimpleChooseAdbButton" Content="ADB 변경" ToolTip="내장 ADB 대신 다른 adb.exe를 사용" Click="SimpleChooseAdbButton_Click" />
+                            <Button x:Name="SimpleAdbRefreshButton" Grid.Column="2" Content="새로고침" Click="SimpleAdbRefreshButton_Click" />
+                            <Button x:Name="SimpleAdbBackupButton" Grid.Column="4" Content="ADB 백업"
+                                    Style="{StaticResource SimplePrimaryButton}" Click="SimpleAdbBackupButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SimpleMtpCard" Grid.Column="4" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Android MTP" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="USB 디버깅 없이 사용하는 호환 방식" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <ComboBox x:Name="SimpleAndroidDeviceCombo" Grid.Row="1" Margin="0,12,0,8" MinHeight="34" />
+                        <CheckBox x:Name="SimpleMtpFastScanCheck" Grid.Row="2" Content="빠른 검색 · 카메라/DCIM만" IsChecked="True"
+                                  Margin="0,1,0,7" Checked="MtpFastScanCheck_Changed" Unchecked="MtpFastScanCheck_Changed" />
+                        <TextBlock x:Name="SimpleAndroidStatusText" Grid.Row="3" Text="휴대폰에서 USB ‘파일 전송’을 선택하세요."
+                                   Style="{StaticResource Caption}" />
+                        <Grid Grid.Row="4" Margin="0,9,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Button x:Name="SimpleMtpRefreshButton" Content="새로고침" Click="SimpleMtpRefreshButton_Click" />
+                            <Button x:Name="SimpleMtpBackupButton" Grid.Column="2" Content="MTP 백업"
+                                    Style="{StaticResource SimplePrimaryButton}" Click="SimpleMtpBackupButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="310" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorder}" Padding="1">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Grid Margin="14,11">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="선택할 사진과 영상" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                            <TextBox x:Name="SimpleSearchBox" Grid.Column="1" Width="220" HorizontalAlignment="Right" Margin="12,0,8,0"
+                                     ToolTip="파일명, 폴더명 또는 경로 검색" TextChanged="SimpleSearchBox_TextChanged" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button Content="결과 선택" Padding="9,4" MinHeight="28" Click="SelectVisible_Click" />
+                                <Button Content="결과 해제" Padding="9,4" MinHeight="28" Margin="5,0,8,0" Click="DeselectVisible_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="SimpleSelectionSummary" Grid.Column="3" Text="0개 선택" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                        <DataGrid x:Name="SimpleMediaGrid" Grid.Row="1" Style="{StaticResource CompactDataGrid}"
+                                  ItemsSource="{Binding MediaItems}" AutoGenerateColumns="False" IsReadOnly="False"
+                                  SelectionChanged="MediaGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="선택" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="55" />
+                                <DataGridTextColumn Header="파일명" Binding="{Binding Name}" Width="2*" IsReadOnly="True" />
+                                <DataGridTextColumn Header="종류" Binding="{Binding Kind, Converter={StaticResource MediaKind}}" Width="90" IsReadOnly="True" />
+                                <DataGridTextColumn Header="크기" Binding="{Binding Size, Converter={StaticResource ByteSize}}" Width="100" IsReadOnly="True" />
+                                <DataGridTextColumn Header="백업 판정" Binding="{Binding BackupNeed, Converter={StaticResource BackupNeedText}}" Width="125" IsReadOnly="True" />
+                                <DataGridTextColumn Header="상태" Binding="{Binding Status, Converter={StaticResource TransferStatusText}}" Width="100" IsReadOnly="True" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock Text="파일 미리보기" Style="{StaticResource SectionTitle}" />
+                        <Border Grid.Row="1" Margin="0,10" Background="#EEF3F7" CornerRadius="9" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="SimplePreviewImage" Stretch="Uniform" />
+                                <TextBlock x:Name="SimplePreviewPlaceholder" Text="파일을 선택하면 여기에 표시됩니다."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" TextAlignment="Center"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Width="220" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock x:Name="SimplePreviewName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="SimplePreviewMeta" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            <TextBlock x:Name="SimplePreviewPath" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Advanced 홈 대시보드: 샘플의 단계형 요약 화면 -->
+            <Grid x:Name="AdvancedDashboardView" Grid.RowSpan="5" Background="{StaticResource WindowBrush}" Visibility="Collapsed">
+                <Grid.Resources>
+                    <Style x:Key="DashboardStepCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+                        <Setter Property="Padding" Value="12,10" />
+                    </Style>
+                    <Style x:Key="DashboardSummaryCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+                        <Setter Property="Padding" Value="13" />
+                        <Setter Property="Margin" Value="0,0,8,0" />
+                    </Style>
+                    <Style x:Key="DashboardFieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                        <Setter Property="VerticalAlignment" Value="Top" />
+                        <Setter Property="Margin" Value="0,1,8,0" />
+                    </Style>
+                </Grid.Resources>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="110" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 1~5단계 흐름 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /><ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource DashboardStepCard}" BorderBrush="#79BFE4" BorderThickness="1.5">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="50" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="21" Background="#E1F2FA">
+                                <TextBlock Text="&#xE8CC;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="1. 기기 연결" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DashboardDeviceState" Text="Apple 또는 Android 선택" Style="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="● 준비" Foreground="{StaticResource SuccessBrush}" FontSize="10.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" Foreground="#93A3B3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Grid.Column="2" Style="{StaticResource DashboardStepCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="50" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="21" Background="#E1F7F5">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#0097A7" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="2. 파일 확인 및 선택" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DashboardFileState" Text="원본 목록 불러오기" Style="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="● 대기" Foreground="#8E99A6" FontSize="10.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Column="3" Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" Foreground="#93A3B3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Grid.Column="4" Style="{StaticResource DashboardStepCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="50" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="21" Background="#E7F0FF">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="#1769AA" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="3. 저장 설정" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DashboardDestinationState" Text="저장 폴더와 옵션" Style="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="● 대기" Foreground="#8E99A6" FontSize="10.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Column="5" Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" Foreground="#93A3B3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Grid.Column="6" Style="{StaticResource DashboardStepCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="50" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="21" Background="#E5F3FF">
+                                <TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" Foreground="#1261A0" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="4. 백업 시작" FontWeight="SemiBold" />
+                                <TextBlock Text="진행률과 재시도 상태 확인" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock Text="● 대기" Foreground="#8E99A6" FontSize="10.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Column="7" Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" Foreground="#93A3B3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Grid.Column="8" Style="{StaticResource DashboardStepCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="50" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="21" Background="#E8F7EE">
+                                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#27A94F" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="5. 결과 확인" FontWeight="SemiBold" />
+                                <TextBlock Text="완료 · 건너뜀 · 실패 결과" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock Text="● 대기" Foreground="#8E99A6" FontSize="10.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="315" /></Grid.ColumnDefinitions>
+
+                    <!-- 좌측: 요약, 강점, 파일 표, 백업 옵션 -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="176" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="76" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="128" />
+                        </Grid.RowDefinitions>
+
+                        <UniformGrid Columns="4">
+                            <Border Style="{StaticResource DashboardSummaryCard}">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12" Background="#E7F4FB"><TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <TextBlock Grid.Column="1" Text="최근 백업" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DashboardLastBackupText" Text="기록 없음" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="백업 기록에서 결과를 확인하세요." Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="2" Text="증분 백업 상태 자동 반영" Foreground="{StaticResource AccentBrush}" FontSize="11" />
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource DashboardSummaryCard}">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12" Background="#E8F7EE"><TextBlock Text="&#xE8CC;" FontFamily="Segoe MDL2 Assets" Foreground="#20944B" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <TextBlock Grid.Column="1" Text="연결된 기기" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DashboardConnectedDeviceText" Text="기기 검색 전" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="Apple · Android 연결 지원" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="2" Text="연결 상태 실시간 확인" Foreground="#20944B" FontSize="11" />
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource DashboardSummaryCard}">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12" Background="#E9F2FF"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="#356FC0" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <TextBlock Grid.Column="1" Text="저장 위치" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DashboardDestinationText" Text="선택되지 않음" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                        <TextBlock Text="사진·영상 분리 또는 DCIM 유지" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="2" Text="저장 폴더 설정에서 변경" Foreground="#356FC0" FontSize="11" />
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Padding="13">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12" Background="#EAF4F6"><TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" Foreground="#17899A" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                        <TextBlock Grid.Column="1" Text="무결성 검사" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DashboardIntegrityText" Text="SHA-256 선택 가능" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="빠른 검사 · 정밀 검사" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="2" Text="중복 제거와 데이터 검증" Foreground="#17899A" FontSize="11" />
+                                </Grid>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="142" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="프로그램의 강점" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Grid Grid.Column="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="#E7F5FC"><TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="대용량 전송" FontWeight="SemiBold" FontSize="12" /><TextBlock Text="USB 직접 전송" Style="{StaticResource Caption}" Margin="0,2,0,0" /></StackPanel>
+                                </Grid>
+                                <Grid Grid.Column="2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="#E9F2FF"><TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" Foreground="#356FC0" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="증분 백업" FontWeight="SemiBold" FontSize="12" /><TextBlock Text="변경 파일만 처리" Style="{StaticResource Caption}" Margin="0,2,0,0" /></StackPanel>
+                                </Grid>
+                                <Grid Grid.Column="3">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="#EAF4F6"><TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" Foreground="#17899A" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="연결 중단 복구" FontWeight="SemiBold" FontSize="12" /><TextBlock Text="중단 지점부터 재개" Style="{StaticResource Caption}" Margin="0,2,0,0" /></StackPanel>
+                                </Grid>
+                                <Grid Grid.Column="4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="#E8F7EE"><TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" Foreground="#20944B" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="SHA-256 검증" FontWeight="SemiBold" FontSize="12" /><TextBlock Text="파일 무결성 확인" Style="{StaticResource Caption}" Margin="0,2,0,0" /></StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="4" Style="{StaticResource CardBorder}" Padding="1">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="48" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <Grid Margin="12,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <RadioButton Content="전체" Tag="All" GroupName="DashboardMediaKind" Style="{StaticResource FilterChip}" IsChecked="True" Checked="AdvancedCategoryFilter_Checked" />
+                                        <RadioButton Content="사진" Tag="Photo" GroupName="DashboardMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                        <RadioButton Content="동영상" Tag="Video" GroupName="DashboardMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                        <RadioButton Content="편집 정보" Tag="Sidecar" GroupName="DashboardMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Width="220" Height="30" HorizontalAlignment="Center" Background="#F8FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="30" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBox Grid.Column="1" Text="{Binding Text, ElementName=SearchBox, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="파일 이름이나 경로 검색" Background="Transparent" BorderThickness="0" Padding="0" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Button Grid.Column="2" Content="필요 항목 선택" Padding="9,5" Margin="8,0" Click="SelectNeededButton_Click" />
+                                    <TextBlock x:Name="DashboardSelectionSummary" Grid.Column="3" Text="0개 선택" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" MinWidth="72" TextAlignment="Right" />
+                                </Grid>
+                                <DataGrid x:Name="DashboardMediaGrid" Grid.Row="1" Style="{StaticResource CompactDataGrid}" ItemsSource="{Binding MediaItems}" AutoGenerateColumns="False" IsReadOnly="False" RowHeight="32" ColumnHeaderHeight="34" FontSize="11.5" SelectionChanged="MediaGrid_SelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridCheckBoxColumn Header="선택" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="48" />
+                                        <DataGridTextColumn Header="파일명" Binding="{Binding Name}" Width="2*" IsReadOnly="True" />
+                                        <DataGridTextColumn Header="종류" Binding="{Binding Kind, Converter={StaticResource MediaKind}}" Width="82" IsReadOnly="True" />
+                                        <DataGridTextColumn Header="크기" Binding="{Binding Size, Converter={StaticResource ByteSize}}" Width="78" IsReadOnly="True" />
+                                        <DataGridTextColumn Header="촬영/수정 시각" Binding="{Binding ModifiedUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="132" IsReadOnly="True" />
+                                        <DataGridTextColumn Header="원본 경로" Binding="{Binding RelativePath}" Width="1.4*" IsReadOnly="True" />
+                                        <DataGridTemplateColumn Header="백업 판정" Width="104" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding BackupNeed, Converter={StaticResource BackupNeedText}}" Foreground="{Binding BackupNeed, Converter={StaticResource BackupNeedBrush}}" FontWeight="SemiBold" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="상태" Width="78" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Status, Converter={StaticResource TransferStatusText}}" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="6" Style="{StaticResource CardBorder}" Padding="13,10">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="32" /><RowDefinition Height="1" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="백업 옵션" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="저장 폴더" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Text, ElementName=DashboardDestinationText}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="3" Content="변경" Padding="10,4" Margin="10,0,0,0" Click="ChooseDestination_Click" />
+                                </Grid>
+                                <Border Grid.Row="1" Background="{StaticResource BorderBrush}" />
+                                <Grid Grid.Row="2" Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="폴더 구조" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                        <ComboBox SelectedIndex="{Binding SelectedIndex, ElementName=FolderLayoutCombo, Mode=TwoWay}" MinHeight="27" Padding="6,2">
+                                            <ComboBoxItem Content="사진·영상 분리" />
+                                            <ComboBoxItem Content="원본 DCIM 유지" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="기존 파일" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                        <ComboBox SelectedIndex="{Binding SelectedIndex, ElementName=ExistingPolicyCombo, Mode=TwoWay}" MinHeight="27" Padding="6,2">
+                                            <ComboBoxItem Content="같은 크기면 건너뛰기" />
+                                            <ComboBoxItem Content="항상 덮어쓰기" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                                        <CheckBox Content="새 파일 SHA-256 검증" IsChecked="{Binding IsChecked, ElementName=HashCheck, Mode=TwoWay}" />
+                                        <CheckBox Content="AAE 편집 정보 포함" IsChecked="{Binding IsChecked, ElementName=IncludeAaeCheck, Mode=TwoWay}" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="6" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Button Content="빠른 검사" Padding="7,5" Click="QuickAnalyzeButton_Click" />
+                                        <Button Grid.Column="2" Content="정밀 검사" Padding="7,5" Click="PreciseAnalyzeButton_Click" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- 우측: 미리보기와 파일 상세를 하나의 세로 흐름으로 표시 -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="13">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" /><RowDefinition Height="9" /><RowDefinition Height="205" /><RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" /><RowDefinition Height="10" /><RowDefinition Height="1" /><RowDefinition Height="10" /><RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="파일 미리보기" Style="{StaticResource SectionTitle}" />
+                            <Border Grid.Row="2" Background="#E9EFF3" CornerRadius="7" ClipToBounds="True">
+                                <Grid>
+                                    <Image x:Name="DashboardPreviewImage" Stretch="UniformToFill" />
+                                    <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="42" Foreground="#B6C4CF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,38" Visibility="{Binding Visibility, ElementName=DashboardPreviewPlaceholder}" />
+                                    <TextBlock x:Name="DashboardPreviewPlaceholder" Text="파일을 선택하면 미리보기가 표시됩니다." Width="220" TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,45,0,0" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Row="4" Background="#FFF8EE" BorderBrush="#F0C58D" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="18" Height="18" CornerRadius="9" Background="#F5A623"><TextBlock Text="!" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <TextBlock Grid.Column="1" Text="미리보기를 지원하지 않는 형식은 아래 파일 정보로 확인하세요." Foreground="#A96216" FontSize="11" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Row="6" Background="{StaticResource BorderBrush}" />
+                            <ScrollViewer Grid.Row="8" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <TextBlock Text="파일 정보" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                                    <Grid Margin="0,0,0,11">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="파일명" Style="{StaticResource DashboardFieldLabel}" />
+                                        <TextBlock x:Name="DashboardPreviewName" Grid.Column="1" Text="—" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,11">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="종류 · 크기" Style="{StaticResource DashboardFieldLabel}" />
+                                        <TextBlock x:Name="DashboardPreviewMeta" Grid.Column="1" Text="—" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,11">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="원본 경로" Style="{StaticResource DashboardFieldLabel}" />
+                                        <TextBlock x:Name="DashboardPreviewPath" Grid.Column="1" Text="—" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,2,0,12" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="백업 판정" Style="{StaticResource DashboardFieldLabel}" />
+                                        <TextBlock Grid.Column="1" Text="선택한 파일의 표 항목에서 확인" Foreground="#20944B" FontWeight="SemiBold" FontSize="11.5" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <Border Background="#F0F8F3" BorderBrush="#C6E5CF" BorderThickness="1" CornerRadius="6" Padding="10">
+                                        <TextBlock Text="완료 파일은 자동으로 건너뛰고 중단 파일은 안전하게 이어갑니다." Foreground="#267342" TextWrapping="Wrap" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Advanced mode -->
+        <Grid x:Name="AdvancedModeView" Grid.Row="1" Margin="228,14,18,14" Visibility="Collapsed">
+            <Grid.Resources>
+                <Style x:Key="AdvancedSummaryCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+                    <Setter Property="Padding" Value="14,10" />
+                    <Setter Property="Margin" Value="0,0,9,0" />
+                </Style>
+                <Style x:Key="AdvancedMicroLabel" TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                </Style>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="AdvancedHeroRow" Height="184" />
+                <RowDefinition x:Name="AdvancedHeroGapRow" Height="10" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <UniformGrid Columns="5" Visibility="Collapsed">
+                <Border Style="{StaticResource WorkflowCard}"><StackPanel><TextBlock Text="1. 기기 연결" FontWeight="SemiBold" /><TextBlock x:Name="WorkflowDeviceState" Text="Apple 또는 Android 기기 선택" Style="{StaticResource Caption}" Margin="0,5,0,0" /><TextBlock Text="● 준비" Foreground="#5D6B7A" FontSize="11" Margin="0,4,0,0" /></StackPanel></Border>
+                <Border Style="{StaticResource WorkflowCard}"><StackPanel><TextBlock Text="2. 파일 확인 및 선택" FontWeight="SemiBold" /><TextBlock x:Name="WorkflowFileState" Text="원본 목록을 불러오세요" Style="{StaticResource Caption}" Margin="0,5,0,0" /><TextBlock Text="● 대기" Foreground="#5D6B7A" FontSize="11" Margin="0,4,0,0" /></StackPanel></Border>
+                <Border Style="{StaticResource WorkflowCard}"><StackPanel><TextBlock Text="3. 저장 설정" FontWeight="SemiBold" /><TextBlock x:Name="WorkflowDestinationState" Text="저장 폴더와 옵션 선택" Style="{StaticResource Caption}" Margin="0,5,0,0" /><TextBlock Text="● 대기" Foreground="#5D6B7A" FontSize="11" Margin="0,4,0,0" /></StackPanel></Border>
+                <Border Style="{StaticResource WorkflowCard}"><StackPanel><TextBlock Text="4. 백업 시작" FontWeight="SemiBold" /><TextBlock Text="진행률과 재시도 상태 확인" Style="{StaticResource Caption}" Margin="0,5,0,0" /><TextBlock Text="● 대기" Foreground="#5D6B7A" FontSize="11" Margin="0,4,0,0" /></StackPanel></Border>
+                <Border Style="{StaticResource CardBorder}" Padding="14,11"><StackPanel><TextBlock Text="5. 결과 확인" FontWeight="SemiBold" /><TextBlock Text="완료·건너뜀·실패 결과" Style="{StaticResource Caption}" Margin="0,5,0,0" /><TextBlock Text="● 대기" Foreground="#5D6B7A" FontSize="11" Margin="0,4,0,0" /></StackPanel></Border>
+            </UniformGrid>
+
+            <!-- Apple: 연결 바와 신뢰 안내, AFC/PTP 선택 카드 -->
+            <Grid x:Name="AdvancedAppleHero">
+                <Grid.RowDefinitions><RowDefinition Height="76" /><RowDefinition Height="10" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="590" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CardBorder}" Padding="13,9">
+                        <Grid x:Name="AdvancedAppleSection">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Border Width="34" Height="34" CornerRadius="9" Background="#E5F5FC" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Grid Grid.Column="1" Margin="0,0,10,0">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="연결된 Apple 기기" Style="{StaticResource AdvancedMicroLabel}" />
+                                    <TextBlock Text="·" Foreground="#A5B0BA" Margin="7,0" />
+                                    <TextBlock x:Name="AdvancedAppleHeroDeviceText" Text="기기 검색 전" FontWeight="SemiBold" FontSize="12" />
+                                </StackPanel>
+                                <ComboBox x:Name="DeviceCombo" Grid.Row="1" MinHeight="32" Margin="0,5,0,0" />
+                            </Grid>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button x:Name="RefreshButton" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" Width="36" Padding="0" ToolTip="기기 새로고침" Click="RefreshButton_Click" />
+                                <Button Content="자동 감지" Margin="7,0,0,0" Click="AdvancedAppleHeroRefreshButton_Click" />
+                                <Button x:Name="ScanButton" Content="연결 및 사진 불러오기" Style="{StaticResource PrimaryButton}" Margin="7,0,0,0" Click="ScanButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Background="#EDF7FF" BorderBrush="#9DCEF0" BorderThickness="1" CornerRadius="8" Padding="15,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="#087DBB" FontSize="22" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="기기 잠금 해제 후 ‘이 컴퓨터를 신뢰’를 눌러 주세요." Foreground="#096DA7" FontWeight="SemiBold" />
+                                <TextBlock Text="AFC 원본 백업을 우선 사용하며, 노출되지 않는 항목은 PTP로 보충 검사합니다." Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="2" Background="#DDF0FC" CornerRadius="10" Padding="9,4" VerticalAlignment="Center">
+                                <TextBlock Text="신뢰 필요" Foreground="#087DBB" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Border Background="#F4FAFE" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="8" Padding="14,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="54" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="8" Background="#D8F1F8" VerticalAlignment="Center"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="AFC 원본 백업" FontSize="16" FontWeight="SemiBold" /><Border Background="#DFF2FB" CornerRadius="9" Padding="8,3" Margin="9,0,0,0"><TextBlock Text="권장 · 기본" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold" /></Border></StackPanel>
+                                <TextBlock Text="Apple 파일 시스템의 원본 폴더 구조 유지 · 대용량 안정성 · 파일 단위 이어받기" Style="{StaticResource Caption}" Margin="0,5,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="2" Width="22" Height="22" CornerRadius="11" Background="#1583C3" VerticalAlignment="Center"><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="54" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="8" Background="#E7F0FC" VerticalAlignment="Center"><TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" Foreground="#356FC0" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="PTP 보충 백업" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="AFC에 보이지 않는 사진을 추가 스캔하고 완전 중복을 제외합니다." Style="{StaticResource Caption}" Margin="0,5,12,0" /></StackPanel>
+                            <Button Grid.Column="2" Content="보충 검사" Click="SupplementalBackupButton_Click" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Android: ADB/MTP 탭과 모드별 상태 안내 -->
+            <Grid x:Name="AdvancedAndroidHero" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="46" /><RowDefinition Height="10" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <RadioButton x:Name="AdvancedAndroidHeroAdbRadio" Content="ADB Pull  ·  권장" GroupName="AdvancedAndroidHeroMode" Style="{StaticResource CompactChoice}" IsChecked="True" Checked="AdvancedAndroidHeroMode_Checked" />
+                    <RadioButton x:Name="AdvancedAndroidHeroMtpRadio" Grid.Column="1" Content="MTP" GroupName="AdvancedAndroidHeroMode" Style="{StaticResource CompactChoice}" Checked="AdvancedAndroidHeroMode_Checked" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock Text="선택 기기" Style="{StaticResource AdvancedMicroLabel}" Margin="0,0,9,0" /><TextBlock x:Name="AdvancedAndroidHeroDeviceText" Text="Android 기기 검색 전" FontWeight="SemiBold" /></StackPanel>
+                </Grid>
+                <Border x:Name="AdvancedAndroidAdbNotice" Grid.Row="2" Background="#FFF9EF" BorderBrush="#F0C97F" BorderThickness="1" CornerRadius="8" Padding="17,13">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="46" /><ColumnDefinition Width="*" /><ColumnDefinition Width="320" /></Grid.ColumnDefinitions>
+                        <Border Width="34" Height="34" CornerRadius="17" Background="#FFF0CE" VerticalAlignment="Top"><TextBlock Text="!" Foreground="#D77B00" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="ADB Pull은 USB 디버깅과 최초 RSA 허용이 필요합니다." Foreground="#D66E00" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="개발자 옵션에서 USB 디버깅을 켠 뒤, 휴대폰의 ‘USB 디버깅을 허용하시겠습니까?’ 창에서 허용을 누르세요." Style="{StaticResource Caption}" Margin="0,5,24,0" /></StackPanel>
+                        <Border Grid.Column="2" Background="#FFFCF6" BorderBrush="#F5DDB1" BorderThickness="1" CornerRadius="7" Padding="13,9">
+                            <StackPanel><TextBlock Text="연결 상태 흐름" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock Text="기기 감지  →  RSA 승인  →  파일 목록" FontWeight="SemiBold" Margin="0,5,0,0" /><TextBlock Text="완료된 파일 단위로 이어서 진행" Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border x:Name="AdvancedAndroidMtpNotice" Grid.Row="2" Background="#F2FAF4" BorderBrush="#A9D9BA" BorderThickness="1" CornerRadius="8" Padding="17,13" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="46" /><ColumnDefinition Width="*" /><ColumnDefinition Width="320" /></Grid.ColumnDefinitions>
+                        <Border Width="34" Height="34" CornerRadius="17" Background="#DCF1E3" VerticalAlignment="Top"><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#278A45" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="USB 디버깅 없이 Windows MTP로 사진과 영상을 불러옵니다." Foreground="#28663B" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="휴대폰 USB 연결 방식을 ‘파일 전송(MTP)’으로 선택한 뒤 새로고침하세요. ADB보다 파일 탐색 범위가 제한될 수 있습니다." Style="{StaticResource Caption}" Margin="0,5,24,0" /></StackPanel>
+                        <Border Grid.Column="2" Background="#F9FCFA" BorderBrush="#CFE8D7" BorderThickness="1" CornerRadius="7" Padding="13,9"><StackPanel><TextBlock Text="현재 모드" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock Text="MTP · 일반 사용자 접근" FontWeight="SemiBold" Margin="0,5,0,0" /><TextBlock Text="DCIM / Pictures / Movies" Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <Grid.RowDefinitions><RowDefinition Height="84" /><RowDefinition Height="10" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+
+                <!-- 수량 / 용량 / 최근 백업 / 판정 상태 -->
+                <UniformGrid Grid.Row="0" Columns="4">
+                    <Border Style="{StaticResource AdvancedSummaryCard}">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" Foreground="#187FC0" FontSize="19" VerticalAlignment="Center" /><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="원본 파일 수량" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock Text="{Binding MediaItems.Count, StringFormat={}{0:N0}개}" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock x:Name="AdvancedSourceSummaryText" Text="DCIM + AAE" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" /></StackPanel></Grid>
+                    </Border>
+                    <Border Style="{StaticResource AdvancedSummaryCard}">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" Foreground="#0C95A4" FontSize="19" VerticalAlignment="Center" /><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="선택 수량 · 용량" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock x:Name="SelectionSummary" Text="0개 선택 · 0B" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock x:Name="AdvancedMethodSummaryText" Text="AFC 원본 백업" Style="{StaticResource Caption}" Margin="0,2,0,0" /></StackPanel></Grid>
+                    </Border>
+                    <Border Style="{StaticResource AdvancedSummaryCard}">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" Foreground="#1769AA" FontSize="19" VerticalAlignment="Center" /><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="최근 백업" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock x:Name="LastBackupText" Text="기록 없음" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" /><TextBlock x:Name="AdvancedDestinationSummaryText" Text="저장 위치 선택 전" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" /></StackPanel></Grid>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Padding="14,10">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#29934B" FontSize="18" VerticalAlignment="Center" /><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="백업 항목 상태" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock x:Name="AnalysisNeededText" Text="저장 폴더 선택 후 검사 가능" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" /><TextBlock x:Name="AnalysisDetailText" Text="신규 — · 누락 — · 변경 — · 정상 —" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" /><TextBlock x:Name="AdvancedProtectionSummaryText" Text="빠른 중복 검사" Visibility="Collapsed" /><TextBlock x:Name="AnalysisFormatText" Visibility="Collapsed" /></StackPanel></Grid>
+                    </Border>
+                </UniformGrid>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="300" /></Grid.ColumnDefinitions>
+
+                    <!-- Android에서만 나타나는 연결 / 폴더 패널 -->
+                    <Border x:Name="AdvancedAndroidSection" Grid.Column="0" Width="278" Margin="0,0,10,0" Style="{StaticResource CardBorder}" Padding="0" Visibility="Collapsed">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="44" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <Border Background="#F7F9FB" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" CornerRadius="8,8,0,0" Padding="13,0">
+                                <Grid><TextBlock Text="기기 연결 및 폴더" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" /><Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#E8F3FA" CornerRadius="9" Padding="8,3"><TextBlock Text="{Binding Text, ElementName=AdvancedMethodSummaryText}" Foreground="{StaticResource AccentBrush}" FontSize="10.5" FontWeight="SemiBold" /></Border></Grid>
+                            </Border>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="13,12">
+                                    <UniformGrid Columns="2" Visibility="Collapsed">
+                                        <RadioButton x:Name="AdvancedAdbTab" Content="ADB Pull" GroupName="AndroidAdvancedMode" IsChecked="True" Style="{StaticResource NavButton}" Checked="AdvancedAndroidTab_Checked" />
+                                        <RadioButton x:Name="AdvancedMtpTab" Content="MTP" GroupName="AndroidAdvancedMode" Style="{StaticResource NavButton}" Checked="AdvancedAndroidTab_Checked" />
+                                    </UniformGrid>
+
+                                    <StackPanel x:Name="AdvancedAdbPanel">
+                                        <TextBlock Text="Android 기기" FontWeight="SemiBold" />
+                                        <ComboBox x:Name="AdbDeviceCombo" MinHeight="32" Margin="0,7,0,0" />
+                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="7" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Button x:Name="AdbRefreshButton" Content="ADB 새로고침" Click="AdbRefreshButton_Click" /><Button x:Name="ChooseAdbButton" Grid.Column="2" Content="adb.exe 선택" Click="ChooseAdbButton_Click" /></Grid>
+                                        <Border Background="#FFF9EF" BorderBrush="#F0D8A8" BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,9,0,0"><StackPanel><TextBlock Text="ADB 연결 상태" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock x:Name="AdbStatusText" Text="내장 Android Platform-Tools를 확인하는 중입니다." Foreground="#7A5200" TextWrapping="Wrap" FontSize="11.5" Margin="0,4,0,0" /></StackPanel></Border>
+                                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,13" />
+                                        <TextBlock Text="백업할 폴더" FontWeight="SemiBold" />
+                                        <CheckBox x:Name="AdbDcimCheck" Content="DCIM  ·  카메라 사진과 동영상" IsChecked="True" Margin="0,9,0,0" Checked="AdvancedSummaryOption_Changed" Unchecked="AdvancedSummaryOption_Changed" />
+                                        <CheckBox x:Name="AdbPicturesCheck" Content="Pictures  ·  스크린샷과 이미지" IsChecked="True" Margin="0,8,0,0" Checked="AdvancedSummaryOption_Changed" Unchecked="AdvancedSummaryOption_Changed" />
+                                        <CheckBox x:Name="AdbMoviesCheck" Content="Movies  ·  동영상 파일" IsChecked="True" Margin="0,8,0,0" Checked="AdvancedSummaryOption_Changed" Unchecked="AdvancedSummaryOption_Changed" />
+                                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,13" />
+                                        <TextBlock Text="ADB Pull 사용 순서" FontWeight="SemiBold" />
+                                        <TextBlock Text="① 개발자 옵션과 USB 디버깅 켜기&#x0a;② USB 연결 후 휴대폰 잠금 해제&#x0a;③ RSA 허용 창에서 ‘허용’ 선택&#x0a;④ 새로고침하여 파일 목록 불러오기" Style="{StaticResource Caption}" LineHeight="20" Margin="0,7,0,0" />
+                                        <Button x:Name="AdbBackupButton" Content="ADB Pull 백업" Style="{StaticResource PrimaryButton}" Margin="0,11,0,0" Click="AdbBackupButton_Click" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="AdvancedMtpPanel" Visibility="Collapsed">
+                                        <TextBlock Text="Android 기기" FontWeight="SemiBold" />
+                                        <ComboBox x:Name="AndroidDeviceCombo" MinHeight="32" Margin="0,7,0,0" />
+                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="7" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Button x:Name="AndroidRefreshButton" Content="MTP 새로고침" Click="AndroidRefreshButton_Click" /><Button x:Name="AndroidBackupButton" Grid.Column="2" Content="MTP 백업" Style="{StaticResource PrimaryButton}" Click="AndroidBackupButton_Click" /></Grid>
+                                        <Border Background="#F2FAF4" BorderBrush="#C7E3D0" BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,9,0,0"><StackPanel><TextBlock Text="MTP 연결 상태" Style="{StaticResource AdvancedMicroLabel}" /><TextBlock x:Name="AndroidStatusText" Text="USB 파일 전송 모드로 연결하세요." Foreground="#28663B" TextWrapping="Wrap" FontSize="11.5" Margin="0,4,0,0" /></StackPanel></Border>
+                                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,13" />
+                                        <TextBlock Text="검색할 폴더" FontWeight="SemiBold" />
+                                        <Border Background="#F7F9FB" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,8,0,0"><StackPanel><TextBlock Text="✓  DCIM / Camera" /><TextBlock Text="✓  Pictures" Margin="0,6,0,0" /><TextBlock Text="✓  Movies" Margin="0,6,0,0" /></StackPanel></Border>
+                                        <CheckBox x:Name="MtpFastScanCheck" Content="빠른 검색 · 카메라/DCIM만 (권장)" IsChecked="True" Margin="0,10,0,0" Checked="MtpFastScanCheck_Changed" Unchecked="MtpFastScanCheck_Changed" />
+                                        <TextBlock Text="체크를 해제하면 Pictures와 Movies까지 검색합니다." Style="{StaticResource Caption}" Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- 공통 파일 목록 / 필터 / 백업 옵션 -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="0">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="52" /><RowDefinition Height="*" /><RowDefinition Height="132" /></Grid.RowDefinitions>
+                            <Grid Margin="12,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="210" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="파일 목록" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="AdvancedAllMediaChip" Content="전체" Tag="All" GroupName="AdvancedMediaKind" Style="{StaticResource FilterChip}" IsChecked="True" Checked="AdvancedCategoryFilter_Checked" />
+                                    <RadioButton Content="사진" Tag="Photo" GroupName="AdvancedMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                    <RadioButton Content="동영상" Tag="Video" GroupName="AdvancedMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                    <RadioButton Content="편집 정보" Tag="Sidecar" GroupName="AdvancedMediaKind" Style="{StaticResource FilterChip}" Checked="AdvancedCategoryFilter_Checked" />
+                                </StackPanel>
+                                <TextBox x:Name="SearchBox" Grid.Column="3" MinHeight="31" VerticalContentAlignment="Center" Margin="8,0" TextChanged="Filter_Changed" ToolTip="파일 이름이나 경로 검색" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal"><Button Content="선택" Padding="9,5" MinHeight="30" Click="SelectVisible_Click" /><Button Content="해제" Padding="9,5" MinHeight="30" Margin="5,0,0,0" Click="DeselectVisible_Click" /></StackPanel>
+                                <StackPanel Visibility="Collapsed">
+                                    <CheckBox x:Name="PhotoFilter" Content="사진" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                                    <CheckBox x:Name="VideoFilter" Content="동영상" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                                    <CheckBox x:Name="SidecarFilter" Content="편집 정보" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                                    <CheckBox x:Name="OtherFilter" Content="기타" IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                                </StackPanel>
+                            </Grid>
+
+                            <DataGrid x:Name="MediaGrid" Grid.Row="1" Style="{StaticResource CompactDataGrid}" ItemsSource="{Binding MediaItems}" AutoGenerateColumns="False" IsReadOnly="False" SelectionChanged="MediaGrid_SelectionChanged" RowHeight="32" ColumnHeaderHeight="34">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Header="선택" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="46" />
+                                    <DataGridTextColumn Header="파일명" Binding="{Binding Name}" Width="1.5*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="종류" Binding="{Binding Kind, Converter={StaticResource MediaKind}}" Width="70" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="크기" Binding="{Binding Size, Converter={StaticResource ByteSize}}" Width="78" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="촬영 / 수정" Binding="{Binding ModifiedUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="125" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="원본 경로" Binding="{Binding RelativePath}" Width="1.8*" IsReadOnly="True" />
+                                    <DataGridTemplateColumn Header="백업 판정" Width="96" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding BackupNeed, Converter={StaticResource BackupNeedText}}" Foreground="{Binding BackupNeed, Converter={StaticResource BackupNeedBrush}}" FontWeight="SemiBold" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="전송 상태" Width="78" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Status, Converter={StaticResource TransferStatusText}}" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="진행률" Width="72" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid><ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="5" /><TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right" Margin="0,-3,0,0" FontSize="9.5" Foreground="{StaticResource MutedBrush}" /></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="결과 / 건너뜀 이유" Binding="{Binding Message, Converter={StaticResource LocalizedText}}" Width="125" IsReadOnly="True" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Border Grid.Row="2" Background="#FAFBFD" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,8,8" Padding="12,9">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="0.9*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="저장 폴더 및 정책" FontWeight="SemiBold" FontSize="12" />
+                                        <Grid Margin="0,6,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="DestinationBox" IsReadOnly="True" Height="30" VerticalContentAlignment="Center" /><Button Grid.Column="2" Content="변경" Padding="10,4" MinHeight="30" Click="ChooseDestination_Click" /></Grid>
+                                        <Grid Margin="0,6,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><ComboBox x:Name="FolderLayoutCombo" SelectedIndex="0" MinHeight="29" SelectionChanged="FolderLayoutCombo_SelectionChanged"><ComboBoxItem Content="사진·영상 분리" Tag="SeparateByMediaType" /><ComboBoxItem Content="원본 DCIM 구조" Tag="PreserveDcim" /></ComboBox><ComboBox x:Name="ExistingPolicyCombo" Grid.Column="2" SelectedIndex="0" MinHeight="29"><ComboBoxItem Content="같은 크기면 건너뜀" Tag="SkipExact" /><ComboBoxItem Content="항상 덮어쓰기" Tag="Overwrite" /></ComboBox></Grid>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="백업 옵션" FontWeight="SemiBold" FontSize="12" />
+                                        <CheckBox x:Name="HashCheck" Content="새 파일 SHA-256 검증" Margin="0,9,0,0" Checked="AdvancedSummaryOption_Changed" Unchecked="AdvancedSummaryOption_Changed" />
+                                        <CheckBox x:Name="IncludeAaeCheck" Content="AAE 편집 정보 포함" IsChecked="True" Margin="0,8,0,0" ToolTip="해제하면 .AAE 파일을 AFC 전송 대상에서 제외합니다." Visibility="{Binding Visibility, ElementName=AdvancedAppleSection}" Checked="IncludeAaeCheck_Changed" Unchecked="IncludeAaeCheck_Changed" />
+                                        <TextBlock Text="파일 단위 이어받기 사용" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="증분 · 무결성 검사" FontWeight="SemiBold" FontSize="12" />
+                                        <Grid Margin="0,6,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Button x:Name="QuickAnalyzeButton" Content="빠른 검사" Padding="8,4" Click="QuickAnalyzeButton_Click" /><Button x:Name="PreciseAnalyzeButton" Grid.Column="2" Content="정밀 검사" Padding="8,4" Click="PreciseAnalyzeButton_Click" /></Grid>
+                                        <Button x:Name="SelectNeededButton" Content="백업 필요 항목만 선택" Style="{StaticResource PrimaryButton}" Margin="0,6,0,0" Padding="8,4" Click="SelectNeededButton_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- 기기 상태와 선택 파일 미리보기 / 상세 -->
+                    <Border Grid.Column="3" Style="{StaticResource CardBorder}" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="74" /><RowDefinition Height="10" /><RowDefinition Height="190" /><RowDefinition Height="10" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <TextBlock Text="기기 및 파일 상세" Style="{StaticResource SectionTitle}" />
+                            <Grid Grid.Row="1" Margin="0,9,0,0">
+                                <Border Background="#F4F9FC" BorderBrush="#D4E5EF" BorderThickness="1" CornerRadius="7" Padding="10" Visibility="{Binding Visibility, ElementName=AdvancedAppleSection}">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="34" Height="34" CornerRadius="17" Background="#E3F3FA"><TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text, ElementName=AdvancedAppleHeroDeviceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="Apple · AFC 원본 / PTP 보충" Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Grid>
+                                </Border>
+                                <Border Background="#F4FAF5" BorderBrush="#D2E8D8" BorderThickness="1" CornerRadius="7" Padding="10" Visibility="{Binding Visibility, ElementName=AdvancedAndroidSection}">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="34" Height="34" CornerRadius="17" Background="#E3F3E7"><TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" Foreground="#48A528" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text, ElementName=AdvancedAndroidHeroDeviceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding Text, ElementName=AdvancedMethodSummaryText}" Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Grid>
+                                </Border>
+                            </Grid>
+                            <Border Grid.Row="3" Background="#ECF1F4" BorderBrush="#D8E1E7" BorderThickness="1" CornerRadius="7" ClipToBounds="True">
+                                <Grid>
+                                    <Image x:Name="PreviewImage" Stretch="Uniform" />
+                                    <TextBlock x:Name="PreviewPlaceholder" Text="파일을 선택하면 미리보기와 상세 정보가 표시됩니다." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Width="210" />
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0" Background="#A9334454" CornerRadius="4" Padding="6,4"><TextBlock Text="&#xE740;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="11" /></Border>
+                                </Grid>
+                            </Border>
+                            <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <TextBlock Text="파일 정보" FontWeight="SemiBold" FontSize="12" />
+                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,7" />
+                                    <TextBlock Text="파일명" Style="{StaticResource AdvancedMicroLabel}" />
+                                    <TextBlock x:Name="PreviewName" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    <TextBlock Text="종류 · 크기 · 촬영/수정" Style="{StaticResource AdvancedMicroLabel}" Margin="0,10,0,0" />
+                                    <TextBlock x:Name="PreviewMeta" TextWrapping="Wrap" FontSize="11.5" Margin="0,3,0,0" />
+                                    <TextBlock Text="원본 경로" Style="{StaticResource AdvancedMicroLabel}" Margin="0,10,0,0" />
+                                    <TextBlock x:Name="PreviewPath" TextWrapping="Wrap" FontSize="11.5" Margin="0,3,0,0" />
+                                    <Border Background="#EEF7FD" BorderBrush="#BEDCF0" BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,11,0,0"><TextBlock Text="선택 행의 백업 판정과 전송 상태는 파일 목록에서 바로 확인할 수 있습니다." Foreground="#176B9B" TextWrapping="Wrap" FontSize="11" /></Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- PC에서 휴대폰으로 보내기 -->
+        <Grid x:Name="PcTransferView" Grid.Row="1" Margin="228,18,18,18" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="94" /><RowDefinition Height="14" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+            <Border Style="{StaticResource CardBorder}" Padding="22,16">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PC에서 휴대폰으로 보내기" FontSize="25" FontWeight="SemiBold" />
+                        <TextBlock Text="PC의 사진과 영상을 선택해 Android로 직접 전송하거나 iPhone/iPad 사진 동기화 폴더로 보냅니다." Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="PcAndroidTargetRadio" Content="Android · ADB Push" GroupName="PcTransferTarget" Style="{StaticResource CompactChoice}" IsChecked="True" Checked="PcTarget_Checked" />
+                        <RadioButton x:Name="PcAppleTargetRadio" Content="iPhone / iPad" GroupName="PcTransferTarget" Style="{StaticResource CompactChoice}" Margin="0" Checked="PcTarget_Checked" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="390" /></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="58" /><RowDefinition Height="42" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Grid Margin="16,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="8" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="8" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Button x:Name="PcAddFilesButton" Content="파일 추가" Style="{StaticResource PrimaryButton}" Click="PcAddFilesButton_Click" />
+                            <Button x:Name="PcAddFolderButton" Grid.Column="2" Content="폴더 여러 개 추가" ToolTip="Ctrl 또는 Shift를 눌러 여러 폴더를 한 번에 선택할 수 있습니다." Click="PcAddFolderButton_Click" />
+                            <Button x:Name="PcRemoveButton" Grid.Column="4" Content="선택 행 제거" Click="PcRemoveButton_Click" />
+                            <Button x:Name="PcClearButton" Grid.Column="6" Content="목록 비우기" Click="PcClearButton_Click" />
+                        </Grid>
+                        <Grid Grid.Row="1" Background="#F5F8FB" Margin="0,0,0,1">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="PcSourceSummaryText" Text="전송할 PC 파일을 추가하세요." Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="16,0" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <Button Content="전체 선택" Padding="10,4" MinHeight="28" Margin="0,0,6,0" Click="PcSelectAllButton_Click" />
+                                <Button Content="전체 해제" Padding="10,4" MinHeight="28" Click="PcDeselectAllButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                        <DataGrid x:Name="PcTransferGrid" Grid.Row="2" Style="{StaticResource CompactDataGrid}" ItemsSource="{Binding PcTransferItems}"
+                                  AutoGenerateColumns="False" IsReadOnly="False" SelectionMode="Extended">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="전송" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="58" />
+                                <DataGridTextColumn Header="파일명" Binding="{Binding Name}" Width="1.7*" IsReadOnly="True" />
+                                <DataGridTextColumn Header="PC 경로" Binding="{Binding LocalPath}" Width="2.3*" IsReadOnly="True" />
+                                <DataGridTextColumn Header="종류" Binding="{Binding Kind, Converter={StaticResource MediaKind}}" Width="82" IsReadOnly="True" />
+                                <DataGridTextColumn Header="크기" Binding="{Binding Size, Converter={StaticResource ByteSize}}" Width="95" IsReadOnly="True" />
+                                <DataGridTemplateColumn Header="상태" Width="90" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Status, Converter={StaticResource TransferStatusText}}" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="진행" Width="95" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid><ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="6" /><TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right" Margin="0,-3,0,0" FontSize="10" Foreground="{StaticResource MutedBrush}" /></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                <DataGridTextColumn Header="결과" Binding="{Binding Message, Converter={StaticResource LocalizedText}}" Width="1.2*" IsReadOnly="True" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="전송 대상" Style="{StaticResource SectionTitle}" FontSize="17" />
+                                <StackPanel x:Name="PcAndroidPanel" Margin="0,14,0,0">
+                                    <TextBlock Text="Android ADB 장치" FontWeight="SemiBold" />
+                                    <ComboBox x:Name="PcAdbDeviceCombo" MinHeight="36" Margin="0,8,0,8" />
+                                    <Button x:Name="PcRefreshAndroidButton" Content="Android 장치 새로고침" Click="PcRefreshAndroidButton_Click" />
+                                    <TextBlock Text="휴대폰 저장 위치" FontWeight="SemiBold" Margin="0,15,0,0" />
+                                    <ComboBox x:Name="PcAndroidDestinationCombo" SelectedIndex="0" Margin="0,8,0,0">
+                                        <ComboBoxItem Content="DCIM / PC Import · 갤러리 사진" Tag="/sdcard/DCIM/PC Import" />
+                                        <ComboBoxItem Content="Pictures / PC Import" Tag="/sdcard/Pictures/PC Import" />
+                                        <ComboBoxItem Content="Movies / PC Import" Tag="/sdcard/Movies/PC Import" />
+                                    </ComboBox>
+                                    <Border Background="#FFF4D6" BorderBrush="#E9B949" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+                                        <TextBlock Text="ADB Push는 USB 디버깅과 휴대폰의 RSA 허용이 필요합니다." Foreground="#6B4F00" TextWrapping="Wrap" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel x:Name="PcApplePanel" Margin="0,14,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="iPhone/iPad 전송 방식" FontWeight="SemiBold" />
+                                    <ComboBox x:Name="PcAppleMethodCombo" SelectedIndex="0" Margin="0,8,0,0" SelectionChanged="PcAppleMethodCombo_SelectionChanged">
+                                        <ComboBoxItem Content="iCloud Photos 업로드 · 권장" Tag="iCloud" />
+                                        <ComboBoxItem Content="Apple Devices USB 동기화 폴더 준비" Tag="AppleDevices" />
+                                    </ComboBox>
+                                    <TextBlock Text="동기화할 PC 폴더" FontWeight="SemiBold" Margin="0,15,0,0" />
+                                    <TextBox x:Name="PcAppleDestinationBox" IsReadOnly="True" Margin="0,8,0,8" TextWrapping="Wrap" />
+                                    <Button x:Name="PcChooseAppleFolderButton" Content="동기화 폴더 선택" Click="PcChooseAppleFolderButton_Click" />
+                                    <Border Background="#EAF6FF" BorderBrush="#8AC7EB" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+                                        <TextBlock x:Name="PcAppleGuidanceText" Text="iCloud for Windows의 iCloud Photos 폴더를 선택하면 복사 후 iPhone 사진 앱으로 동기화됩니다." Foreground="#086BA0" TextWrapping="Wrap" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="전송 옵션" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="같은 이름의 파일" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                <ComboBox x:Name="PcConflictCombo" SelectedIndex="0" Margin="0,8,0,0">
+                                    <ComboBoxItem Content="같은 크기는 건너뛰고 충돌 시 번호 추가" Tag="SkipRename" />
+                                    <ComboBoxItem Content="항상 덮어쓰기" Tag="Overwrite" />
+                                </ComboBox>
+                                <CheckBox x:Name="PcVerifyHashCheck" Content="전송 후 SHA-256 검증" Margin="0,14,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock x:Name="PcProgressText" Text="전송 준비됨" FontWeight="SemiBold" /><TextBlock x:Name="PcProgressPercentText" Grid.Column="1" Text="0%" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" /></Grid>
+                                <ProgressBar x:Name="PcProgressBar" Maximum="100" Margin="0,10,0,0" />
+                                <TextBlock x:Name="PcProgressDetailText" Text="파일을 추가하고 전송 대상을 선택하세요." Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                                <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Button x:Name="PcCancelButton" Content="중단" IsEnabled="False" Click="PcCancelButton_Click" /><Button x:Name="PcStartButton" Grid.Column="2" Content="휴대폰으로 보내기" Style="{StaticResource PrimaryButton}" Click="PcStartButton_Click" /></Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- 백업 기록 페이지 -->
+        <Grid x:Name="HistoryView" Grid.Row="1" Margin="228,18,18,18" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="14" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+            <Border Style="{StaticResource CardBorder}" Padding="24">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="76" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Border Width="62" Height="62" CornerRadius="31" Background="#E8F7EE">
+                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#27A94F" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="HistoryHeadline" Text="백업 기록" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock x:Name="HistorySummaryText" Text="현재 실행에서 완료된 백업 결과가 여기에 표시됩니다." Foreground="{StaticResource MutedBrush}" Margin="0,7,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="14" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <TextBlock Text="백업 결과 요약" Style="{StaticResource SectionTitle}" />
+                        <UniformGrid Grid.Row="1" Columns="6" Margin="0,14,0,0">
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="새로 복사" Style="{StaticResource Caption}" /><TextBlock x:Name="HistoryCompletedText" Text="0개" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="건너뜀" Style="{StaticResource Caption}" /><TextBlock x:Name="HistorySkippedText" Text="0개" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="실패" Style="{StaticResource Caption}" /><TextBlock x:Name="HistoryFailedText" Text="0개" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="백업 용량" Style="{StaticResource Caption}" /><TextBlock x:Name="HistoryBytesText" Text="0 B" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14" Margin="0,0,8,0"><StackPanel><TextBlock Text="걸린 시간" Style="{StaticResource Caption}" /><TextBlock x:Name="HistoryDurationText" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                            <Border Background="#F7FAFC" CornerRadius="8" Padding="14"><StackPanel><TextBlock Text="평균 속도" Style="{StaticResource Caption}" /><TextBlock x:Name="HistorySpeedText" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0" /></StackPanel></Border>
+                        </UniformGrid>
+                        <TextBlock Grid.Row="3" Text="최근 작업 세부 정보" Style="{StaticResource SectionTitle}" />
+                        <Border Grid.Row="3" Margin="0,34,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                            <StackPanel>
+                                <Grid Background="#F3F7FA" Height="42"><Grid.ColumnDefinitions><ColumnDefinition Width="160" /><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions><TextBlock Text="항목" Margin="14,0" VerticalAlignment="Center" FontWeight="SemiBold" /><TextBlock Grid.Column="1" Text="내용" VerticalAlignment="Center" FontWeight="SemiBold" /><TextBlock Grid.Column="2" Text="상태" VerticalAlignment="Center" FontWeight="SemiBold" /></Grid>
+                                <Grid Height="50"><Grid.ColumnDefinitions><ColumnDefinition Width="160" /><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions><TextBlock Text="마지막 작업" Margin="14,0" VerticalAlignment="Center" /><TextBlock x:Name="HistoryLastOperationText" Grid.Column="1" Text="아직 완료된 작업이 없습니다." VerticalAlignment="Center" /><TextBlock x:Name="HistoryStatusText" Grid.Column="2" Text="대기" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" /></Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="세션 상세 정보" Style="{StaticResource SectionTitle}" />
+                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,14" />
+                        <TextBlock Text="저장 위치" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="HistoryDestinationText" Text="선택되지 않음" TextWrapping="Wrap" Margin="0,5,0,15" />
+                        <TextBlock Text="백업 방식" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="HistoryMethodText" Text="—" Margin="0,5,0,15" />
+                        <TextBlock Text="무결성 검사" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="HistoryIntegrityText" Text="—" Margin="0,5,0,15" />
+                        <Button Content="저장 위치 열기" Click="OpenDestinationButton_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 설정 페이지 -->
+        <Grid x:Name="SettingsView" Grid.Row="1" Margin="228,18,18,18" Visibility="Collapsed">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="380" /></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardBorder}" Padding="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="26,24,26,28">
+                        <TextBlock Text="설정" FontSize="26" FontWeight="SemiBold" />
+                        <TextBlock Text="화면과 기본 백업 동작을 내 작업 방식에 맞게 설정합니다. 모든 변경은 자동 저장됩니다." Foreground="{StaticResource MutedBrush}" Margin="0,7,0,24" />
+
+                        <TextBlock Text="언어" Style="{StaticResource SectionTitle}" FontSize="17" />
+                        <TextBlock Text="화면 언어를 선택합니다. 변경 사항은 즉시 적용되고 자동 저장됩니다." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+                        <ComboBox x:Name="LanguageCombo" Width="220" HorizontalAlignment="Left" SelectionChanged="LanguageCombo_SelectionChanged">
+                            <ComboBoxItem Content="English" Tag="English" />
+                            <ComboBoxItem Content="한국어" Tag="Korean" />
+                        </ComboBox>
+                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,24" />
+
+                        <TextBlock Text="화면 모드" Style="{StaticResource SectionTitle}" FontSize="17" />
+                        <TextBlock Text="선택된 모드는 파란색으로 표시되며 즉시 적용됩니다." Style="{StaticResource Caption}" Margin="0,6,0,12" />
+                        <UniformGrid Columns="2" Height="126">
+                            <RadioButton x:Name="SettingsSimpleModeRadio" GroupName="SettingsUiMode" Style="{StaticResource SettingChoice}" Checked="SettingsMode_Checked">
+                                <StackPanel><TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="25" /><TextBlock Text="Simple mode" FontSize="17" FontWeight="SemiBold" Margin="0,12,0,0" /><TextBlock Text="연결과 기본 백업에 집중" Style="{StaticResource Caption}" Margin="0,5,32,0" /></StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="SettingsAdvancedModeRadio" GroupName="SettingsUiMode" Style="{StaticResource SettingChoice}" Margin="0" Checked="SettingsMode_Checked">
+                                <StackPanel><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" FontSize="25" /><TextBlock Text="Advanced mode" FontSize="17" FontWeight="SemiBold" Margin="0,12,0,0" /><TextBlock Text="판정·필터·무결성 세부 제어" Style="{StaticResource Caption}" Margin="0,5,32,0" /></StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+
+                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,24" />
+                        <TextBlock Text="자동화" Style="{StaticResource SectionTitle}" FontSize="17" />
+                        <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="11" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid Margin="18,15"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Apple 장치 발견 후 사진 자동 불러오기" FontWeight="SemiBold" /><TextBlock Text="새로고침에서 장치를 찾으면 자동 선택하고 DCIM 전체 목록을 읽습니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="AutoLoadAppleCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+                                <Border Height="1" Background="{StaticResource BorderBrush}" />
+                                <Grid Margin="18,15"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Android 장치 발견 후 파일 자동 불러오기" FontWeight="SemiBold" /><TextBlock Text="ADB 또는 MTP 장치를 찾으면 사진과 영상 전체 목록을 바로 읽습니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="AutoLoadAndroidCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+                                <Border Height="1" Background="{StaticResource BorderBrush}" />
+                                <Grid Margin="18,15"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="MTP 카메라 폴더 빠른 검색" FontWeight="SemiBold" /><TextBlock Text="DCIM 카메라 롤만 검색해 MTP 대기 시간을 줄입니다. Pictures·Movies는 제외됩니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="DefaultMtpFastScanCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="MtpFastScanCheck_Changed" Unchecked="MtpFastScanCheck_Changed" /></Grid>
+                                <Border Height="1" Background="{StaticResource BorderBrush}" />
+                                <Grid Margin="18,15"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="검사 후 백업 필요 파일 자동 선택" FontWeight="SemiBold" /><TextBlock Text="신규·누락·변경·해시 불일치 항목만 선택합니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="AutoSelectNeededCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+                                <Border Height="1" Background="{StaticResource BorderBrush}" />
+                                <Grid Margin="18,15"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="작업 알림 표시" FontWeight="SemiBold" /><TextBlock Text="탐색·선택·검사·설정 변경 결과를 화면 오른쪽 아래에 표시합니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="ShowNotificationsCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,24" />
+                        <TextBlock Text="기본 백업 옵션" Style="{StaticResource SectionTitle}" FontSize="17" />
+                        <TextBlock Text="새 작업에 적용할 기본값입니다. Advanced 화면에서 작업별로 다시 바꿀 수 있습니다." Style="{StaticResource Caption}" Margin="0,6,0,12" />
+                        <TextBlock Text="저장 구조" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="SettingsSeparateLayoutRadio" Content="사진·영상 분리 (권장)" GroupName="SettingsFolderLayout" Style="{StaticResource CompactChoice}" Checked="SettingsBackupDefault_Changed" />
+                            <RadioButton x:Name="SettingsPreserveLayoutRadio" Content="원본 DCIM 구조" GroupName="SettingsFolderLayout" Style="{StaticResource CompactChoice}" Checked="SettingsBackupDefault_Changed" />
+                        </StackPanel>
+                        <TextBlock Text="기존 파일 처리" FontWeight="SemiBold" Margin="0,17,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="SettingsSkipExactRadio" Content="같은 크기면 건너뛰기" GroupName="SettingsExistingPolicy" Style="{StaticResource CompactChoice}" Checked="SettingsBackupDefault_Changed" />
+                            <RadioButton x:Name="SettingsOverwriteRadio" Content="항상 덮어쓰기" GroupName="SettingsExistingPolicy" Style="{StaticResource CompactChoice}" Checked="SettingsBackupDefault_Changed" />
+                        </StackPanel>
+                        <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="새 파일 SHA-256 검증" FontWeight="SemiBold" /><TextBlock Text="복사 완료 후 해시를 계산해 무결성을 확인합니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="DefaultHashCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+                        <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="AAE 편집 정보 기본 포함" FontWeight="SemiBold" /><TextBlock Text="아이폰 사진 앱의 자르기·회전·필터 등 편집 기록을 원본과 함께 보관합니다." Style="{StaticResource Caption}" Margin="0,4,18,0" /></StackPanel><CheckBox x:Name="DefaultIncludeAaeCheck" Grid.Column="1" Style="{StaticResource SwitchToggle}" Checked="SettingsToggle_Changed" Unchecked="SettingsToggle_Changed" /></Grid>
+
+                        <Button Content="기본 설정으로 되돌리기" HorizontalAlignment="Left" Margin="0,24,0,0" Click="ResetSettingsButton_Click" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource CardBorder}" Padding="22">
+                    <StackPanel>
+                        <TextBlock Text="연결 가이드" Style="{StaticResource SectionTitle}" FontSize="17" />
+                        <TextBlock Text="기기가 보이지 않을 때 아래 순서대로 확인하세요." Style="{StaticResource Caption}" Margin="0,6,0,18" />
+                        <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="30" Height="30" CornerRadius="15" Background="#E7F5FC"><TextBlock Text="1" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1"><TextBlock Text="Apple 기기" FontWeight="SemiBold" /><TextBlock Text="잠금을 풀고 ‘이 컴퓨터를 신뢰’를 누르세요. Apple Devices 또는 iTunes 드라이버가 필요합니다." Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Grid>
+                        <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="30" Height="30" CornerRadius="15" Background="#FFF3D6"><TextBlock Text="2" Foreground="#A56A00" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1"><TextBlock Text="Android ADB Pull" FontWeight="SemiBold" /><TextBlock Text="ADB는 프로그램에 포함되어 있습니다. 개발자 옵션에서 USB 디버깅을 켜고 최초 RSA 허용 창에서 ‘허용’을 누르세요." Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Grid>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="30" Height="30" CornerRadius="15" Background="#E8F7EE"><TextBlock Text="3" Foreground="#278A45" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1"><TextBlock Text="Android MTP" FontWeight="SemiBold" /><TextBlock Text="휴대폰 USB 설정에서 ‘파일 전송/Android Auto’를 선택하세요. USB 디버깅은 필요하지 않습니다." Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel></Grid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Padding="22" Margin="0,16,0,0">
+                    <StackPanel><TextBlock Text="이어받기 안내" Style="{StaticResource SectionTitle}" /><TextBlock Text="AFC는 .partial 파일의 마지막 바이트부터 이어받습니다. ADB Pull과 MTP는 완료 파일을 건너뛰고 중단 파일만 다시 전송합니다." Style="{StaticResource Caption}" Margin="0,8,0,0" /><Border Background="#E7F5FC" CornerRadius="9" Padding="12" Margin="0,16,0,0"><TextBlock Text="설정은 자동 저장됩니다." Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" /></Border></StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- 공통 진행 상태 -->
+        <Border x:Name="ProgressFooter" Grid.Row="2" Margin="210,0,0,0" MinHeight="106" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="22,13">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="18" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ProgressText" Text="준비됨" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ProgressPercentText" Grid.Column="1" Text="0%" Foreground="{StaticResource MutedBrush}" />
+                    </Grid>
+                    <ProgressBar x:Name="OverallProgress" Margin="0,9,0,0" Maximum="100" Height="8" />
+                    <TextBlock x:Name="CountText" Text="Apple 또는 Android 기기를 연결하세요." Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="AdvancedFooterActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                    <Button x:Name="PauseButton" Content="일시정지" IsEnabled="False" Margin="0,0,9,0" Click="PauseButton_Click" />
+                    <Button x:Name="SupplementalBackupButton" Content="PTP 보충 백업" Margin="0,0,9,0" Click="SupplementalBackupButton_Click" />
+                    <Button x:Name="BackupButton" Content="선택 항목 백업" Style="{StaticResource PrimaryButton}" MinWidth="145" Click="BackupButton_Click" />
+                </StackPanel>
+                <StackPanel x:Name="SimpleFooterActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SimplePauseButton" Content="일시정지" IsEnabled="False" Margin="0,0,9,0" Click="SimplePauseButton_Click" />
+                    <Button x:Name="SimplePtpButton" Content="PTP 보충" Margin="0,0,9,0" Click="SimplePtpButton_Click" />
+                    <Button x:Name="SimpleBackupButton" Content="Apple 선택 백업" Style="{StaticResource SimplePrimaryButton}" MinWidth="145" IsEnabled="False" Click="SimpleBackupButton_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 짧은 작업 중 입력을 막고 현재 동작을 분명히 알리는 로딩 레이어 -->
+        <Grid x:Name="BusyOverlay" Grid.RowSpan="3" Background="#6B132131" Visibility="Collapsed" Panel.ZIndex="200">
+            <Border Width="420" Background="White" BorderBrush="#CFE0EC" BorderThickness="1" CornerRadius="16" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.28" /></Border.Effect>
+                <StackPanel>
+                    <Grid Width="54" Height="54" HorizontalAlignment="Center">
+                        <Ellipse Stroke="#E2EBF2" StrokeThickness="5" />
+                        <Ellipse Stroke="{StaticResource AccentBrush}" StrokeThickness="5" StrokeDashArray="2,3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><RotateTransform x:Name="BusySpinnerRotation" /></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Grid.Triggers>
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever"><DoubleAnimation Storyboard.TargetName="BusySpinnerRotation" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:1" /></Storyboard></BeginStoryboard></EventTrigger>
+                        </Grid.Triggers>
+                    </Grid>
+                    <TextBlock x:Name="BusyOverlayTitle" Text="처리 중" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                    <TextBlock x:Name="BusyOverlayText" Text="잠시만 기다려 주세요." Foreground="{StaticResource MutedBrush}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,7,0,0" />
+                    <Grid Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="BusyOverlayStatsText" Text="작업 준비 중" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                        <TextBlock x:Name="BusyOverlayPercentText" Grid.Column="1" Text="계산 중" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="12" />
+                    </Grid>
+                    <ProgressBar x:Name="BusyOverlayProgress" Height="9" Margin="0,8,0,0" Maximum="100" IsIndeterminate="True" />
+                    <TextBlock x:Name="BusyOverlayTimeText" Text="경과 00:00 · 예상 시간 계산 중" Foreground="{StaticResource MutedBrush}" FontSize="12" TextAlignment="Center" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 액션 완료 피드백 -->
+        <Border x:Name="ToastHost" Grid.RowSpan="3" Width="390" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,26"
+                Background="#F8FFFFFF" BorderBrush="#BBD8E9" BorderThickness="1" CornerRadius="12" Padding="15" Visibility="Collapsed" Opacity="0" Panel.ZIndex="210">
+            <Border.Effect><DropShadowEffect BlurRadius="20" ShadowDepth="5" Opacity="0.2" /></Border.Effect>
+            <Border.RenderTransform><TranslateTransform x:Name="ToastTransform" Y="18" /></Border.RenderTransform>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Border x:Name="ToastIconBackground" Width="30" Height="30" CornerRadius="15" Background="#E7F5FC" VerticalAlignment="Top">
+                    <TextBlock x:Name="ToastIcon" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1"><TextBlock x:Name="ToastTitle" Text="완료" FontWeight="SemiBold" /><TextBlock x:Name="ToastMessage" Text="작업이 완료되었습니다." Style="{StaticResource Caption}" Margin="0,4,0,0" /></StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
