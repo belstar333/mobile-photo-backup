@@ -5,16 +5,16 @@ Apple 기기의 AFC(Apple File Conduit) 원본 백업과 PTP 보충 백업, Andr
 > Windows 탐색기에서 iPhone이 보여도 AFC 연결에는 별도의 **Apple Mobile Device Service**가 필요합니다. 앱은 AFC 검색 결과가 없을 때 Windows 탐색기(PTP) 감지 여부와 Apple 서비스 설치·실행 상태를 함께 진단해 원인별 조치를 표시합니다.
 
 ## 제공 기능
-iPhone·iPad AFC 원본 백업
-AFC 누락 항목을 확인하는 PTP 보충 백업
-Android ADB Pull 및 MTP 백업
-사진·영상·AAE 편집 정보 선택
-파일 검색, 선택 및 사진 미리보기
-사진과 영상 자동 폴더 분류
-파일 크기 및 선택적 SHA-256 검증
-진행률, 속도, 예상 남은 시간 표시
-PC 사진·영상을 휴대폰으로 전송
-Simple/Advanced 화면과 한국어/영어 지원
+- `iPhone·iPad AFC 원본 백업
+- `AFC 누락 항목을 확인하는 PTP 보충 백업
+- `Android ADB Pull 및 MTP 백업
+- `사진·영상·AAE 편집 정보 선택
+- `파일 검색, 선택 및 사진 미리보기
+- `사진과 영상 자동 폴더 분류
+- `파일 크기 및 선택적 SHA-256 검증
+- `진행률, 속도, 예상 남은 시간 표시
+- `PC 사진·영상을 휴대폰으로 전송
+- `Simple/Advanced 화면과 한국어/영어 지원
 
 상세한 기능 및 설명은 **README.md**를 참조하세요.
 
