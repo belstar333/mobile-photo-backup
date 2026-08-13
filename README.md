@@ -16,7 +16,7 @@ Apple 기기의 AFC(Apple File Conduit) 원본 백업과 PTP 보충 백업, Andr
 - PC 사진·영상을 휴대폰으로 전송
 - Simple/Advanced 화면과 한국어/영어 지원
 
-상세한 기능 및 설명은 **README.md**를 참조하세요.
+상세한 기능 및 설명은 **README_all.md**를 참조하세요.
 
 ## 실행 전 준비 
 
